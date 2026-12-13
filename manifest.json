@@ -1,0 +1,26 @@
+{
+  "name": "PegHunter — Hot Wheels Value Scanner",
+  "short_name": "PegHunter",
+  "description": "Scan Hot Wheels cars at the pegs to instantly spot Super Treasure Hunts, 0/5 Chases, Treasure Hunts, and market values.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "categories": ["shopping", "utilities", "lifestyle"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

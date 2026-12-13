@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>PegHunter — Hot Wheels Value Scanner</title>
-  <meta name="description" content="Scan Hot Wheels cars at the pegs to instantly spot Super Treasure Hunts ($TH), 0/5 Chases, Treasure Hunts, and market values." />
+  <meta name="description" content="Scan loose vintage Hot Wheels (no box needed) and carded cars to instantly identify Redlines, Blackwalls, Super Treasure Hunts, Chases, and market values." />
   <meta name="theme-color" content="#0b0f17" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -25,7 +25,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="brand-title truncate">PegHunter</h1>
-          <p class="brand-sub truncate">Hot Wheels Instant Value Scanner</p>
+          <p class="brand-sub truncate">Loose Vintage &amp; Carded Value Scanner</p>
         </div>
       </div>
 
@@ -42,11 +42,11 @@
       </div>
     </header>
 
-    <!-- Smart Mobile Install Banner (Auto-hides once installed as Home Screen app) -->
+    <!-- Smart Mobile Install Banner -->
     <div id="install-banner" class="install-banner hidden">
       <div class="install-banner-text">
         <strong id="install-banner-title">Install PegHunter on your phone</strong>
-        <span id="install-banner-desc">Works full-screen &amp; offline in store aisles.</span>
+        <span id="install-banner-desc">Works full-screen &amp; offline at flea markets &amp; stores.</span>
       </div>
       <div class="row">
         <button id="install-action-btn" type="button" class="btn btn-sm btn-primary">Install</button>
@@ -54,19 +54,19 @@
       </div>
     </div>
 
-    <!-- Navigation Tabs (Sticky Bottom Bar on Mobile, Top Bar on Desktop) -->
+    <!-- Navigation Tabs -->
     <nav class="nav-tabs" role="tablist" aria-label="App sections">
       <button id="tab-scan" data-tab="scan" role="tab" aria-selected="true" class="tab-btn active">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
-        <span>Scan</span>
+        <span>Scan Car</span>
       </button>
       <button id="tab-spotter" data-tab="spotter" role="tab" aria-selected="false" class="tab-btn">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-        <span>Spotter</span>
+        <span>Base ID</span>
       </button>
       <button id="tab-database" data-tab="database" role="tab" aria-selected="false" class="tab-btn">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <span>Guide <span id="db-count-pill" class="tab-pill">48</span></span>
+        <span>Guide <span id="db-count-pill" class="tab-pill">84</span></span>
       </button>
       <button id="tab-haul" data-tab="haul" role="tab" aria-selected="false" class="tab-btn">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
@@ -76,12 +76,29 @@
 
     <!-- ==================== TAB 1: LIVE SCANNER ==================== -->
     <main id="panel-scan" class="stack-lg">
+      <!-- Instant Verdict Section -->
       <section id="verdict-section" class="hidden" aria-live="polite"></section>
 
+      <!-- Mode Switch: Loose Vintage vs Carded -->
+      <div class="mode-switch" role="group" aria-label="Scan mode">
+        <button id="mode-loose-btn" type="button" class="mode-btn active">Loose Car (No Box)</button>
+        <button id="mode-carded-btn" type="button" class="mode-btn">Carded / In Box</button>
+      </div>
+
+      <!-- AI Recognition Setup Nudge (only shown when no Gemini key is saved yet) -->
+      <div id="ai-setup-banner" class="sub-card row-between" style="padding: 10px 12px; border-color: color-mix(in srgb, var(--warning) 40%, var(--border));">
+        <div class="min-w-0">
+          <div class="text-xs font-bold">Want instant photo recognition of ANY loose car?</div>
+          <div class="text-xs muted">Add a free Gemini API key once — then just point &amp; shoot the car (no box or typing needed).</div>
+        </div>
+        <button id="ai-banner-setup-btn" type="button" class="btn btn-sm btn-primary" style="flex-shrink: 0;">Enable AI</button>
+      </div>
+
+      <!-- Camera / Visual Scanner Card -->
       <section class="card stack-md">
         <div class="row-between">
           <div class="row">
-            <span class="font-bold">Peg Scanner</span>
+            <span id="scanner-heading" class="font-bold">Loose Car Scanner</span>
             <span id="scanner-mode-badge" class="badge badge-primary">Offline DB + Visual</span>
           </div>
           <span id="barcode-support-label" class="text-xs muted"></span>
@@ -99,9 +116,9 @@
                 <circle cx="12" cy="13" r="3.5"/>
               </svg>
             </div>
-            <div class="stack-sm" style="max-width: 320px; gap: 4px;">
-              <div class="font-bold">Point at card front, base code, or barcode</div>
-              <div class="text-xs muted">Instantly flags Super Treasure Hunts ($TH), Regular TH, 0/5 Chases, Zamacs &amp; hyped castings.</div>
+            <div class="stack-sm" style="max-width: 340px; gap: 4px;">
+              <div id="idle-title" class="font-bold">Snap the car side — plus the bottom base for vintage ID</div>
+              <div id="idle-desc" class="text-xs muted">Identifies 1968–1977 Redlines, Blackwalls, Vintage Real Riders, loose Supers &amp; rare colors without any packaging.</div>
             </div>
             <div class="row-wrap" style="justify-content: center;">
               <button id="start-camera-btn" type="button" class="btn btn-primary">
@@ -110,9 +127,10 @@
               </button>
               <label for="photo-upload-input" class="btn btn-surface">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                Snap / Upload
+                Snap Car Photo
               </label>
               <input id="photo-upload-input" type="file" accept="image/*" capture="environment" class="hidden" />
+              <input id="base-photo-input" type="file" accept="image/*" capture="environment" class="hidden" />
             </div>
           </div>
 
@@ -130,16 +148,33 @@
               <button id="stop-camera-btn" type="button" class="btn btn-sm btn-surface">Stop</button>
               <button id="torch-btn" type="button" class="btn btn-sm btn-surface hidden" title="Toggle flashlight">Flash</button>
             </div>
-            <button id="capture-frame-btn" type="button" class="btn btn-sm btn-primary">Identify Frame</button>
+            <button id="capture-frame-btn" type="button" class="btn btn-sm btn-primary">Identify Car</button>
           </div>
         </div>
 
+        <!-- 2-Shot Loose Car Tray (Car Photo + Optional Bottom Base Photo) -->
+        <div id="two-shot-bar" class="two-shot-bar hidden">
+          <div class="row min-w-0" style="gap: 10px;">
+            <img id="thumb-car" class="shot-thumb" alt="Car side photo" />
+            <img id="thumb-base" class="shot-thumb hidden" alt="Car bottom base photo" />
+            <div class="min-w-0">
+              <div id="two-shot-label" class="text-xs font-bold">Car photo captured</div>
+              <div class="text-xs muted">Flip car over &amp; add bottom base shot for exact year + USA/HK check</div>
+            </div>
+          </div>
+          <div class="row" style="flex-shrink: 0;">
+            <label for="base-photo-input" class="btn btn-sm btn-surface">+ Bottom Base</label>
+            <button id="reanalyze-shots-btn" type="button" class="btn btn-sm btn-primary hidden">Re-Identify</button>
+          </div>
+        </div>
+
+        <!-- Quick Base Name / Year / Code Lookup -->
         <form id="quick-code-form" class="row">
           <input
             id="quick-code-input"
             type="text"
             autocomplete="off"
-            placeholder="5-char Toy Code (HKL05), UPC, or car name..."
+            placeholder="Type name on bottom (Twin Mill, 1968 Camaro, Red Baron)..."
             class="input"
           />
           <button id="quick-code-submit" type="submit" class="btn btn-primary" style="white-space: nowrap;">Check</button>
@@ -149,133 +184,149 @@
 
         <div class="stack-sm">
           <div class="row-between">
-            <span class="text-xs font-semi muted">Quick test scans:</span>
-            <span class="text-xs muted">Tap any card</span>
+            <span id="demo-strip-label" class="text-xs font-semi muted">Test loose vintage scans:</span>
+            <span class="text-xs muted">Tap any car</span>
           </div>
           <div id="demo-cards-strip" class="demo-grid"></div>
         </div>
       </section>
 
       <section class="sub-card" style="padding: 12px; display: flex; gap: 10px; align-items: flex-start;">
-        <span class="badge badge-sq badge-primary mono">TIP</span>
+        <span class="badge badge-sq badge-jackpot mono">VINTAGE TIP</span>
         <div class="text-xs muted">
-          <strong style="color: var(--fg);">Why barcode apps miss Hot Wheels:</strong> Mattel reuses one assortment UPC (e.g. <span class="mono" style="color: var(--fg);">027084120134</span>) across all 72 mainline cars in a case. Type the <strong style="color: var(--fg);">5-char Toy Code</strong> on the back top-right (like <span class="mono" style="color: var(--fg);">HKL05</span>), use the 3-Sec Spotter, or add a free Gemini API key in Settings for automatic photo AI.
+          <strong style="color: var(--fg);">Best way to ID an old loose car:</strong> Look for a <strong style="color: var(--fg);">red stripe on the tires</strong> (1968–1977 Redline) and flip the car upside down. <span class="mono" style="color: var(--fg);">U.S.A.</span> or <span class="mono" style="color: var(--fg);">HONG KONG</span> stamped on a bare metal base + shiny translucent Spectraflame paint usually means <strong style="color: var(--fg);">$40–$500+</strong>! Note: the year on the bottom is the casting copyright year, not always the manufacture year.
         </div>
       </section>
     </main>
 
-    <!-- ==================== TAB 2: 3-SECOND SPOTTER ==================== -->
+    <!-- ==================== TAB 2: LOOSE BASE & VISUAL ID SPOTTER ==================== -->
     <section id="panel-spotter" class="hidden stack-lg">
       <div class="card stack-lg">
         <div class="row-between">
           <div>
-            <div class="font-bold" style="font-size: 15px;">3-Second Visual Rarity Spotter</div>
-            <div class="text-xs muted">Brand-new case at the pegs? Tap what you see on the card &amp; car.</div>
+            <div class="font-bold" style="font-size: 15px;">Loose Vintage Car &amp; Base Decoder</div>
+            <div class="text-xs muted">No box? Flip the car over and tap the wheels, bottom stamp, paint &amp; wear.</div>
           </div>
           <button id="spotter-reset-btn" type="button" class="btn btn-sm btn-surface">Reset</button>
         </div>
 
         <div class="stack-sm">
-          <div class="text-xs font-bold muted" style="text-transform: uppercase; letter-spacing: 0.05em;">1. Card &amp; Series Type</div>
-          <div class="spotter-grid-4" data-spotter-group="series">
-            <button type="button" data-val="mainline" class="spotter-opt">
-              <div class="font-bold text-xs">Mainline</div>
-              <div class="text-xs muted">Blue card ($1.25)</div>
-            </button>
-            <button type="button" data-val="premium" class="spotter-opt">
-              <div class="font-bold text-xs">Car Culture / Prem</div>
-              <div class="text-xs muted">Metal/Metal ($6.49)</div>
-            </button>
-            <button type="button" data-val="rlc" class="spotter-opt">
-              <div class="font-bold text-xs">RLC / Convention</div>
-              <div class="text-xs muted">Acrylic / Protector</div>
-            </button>
+          <div class="text-xs font-bold muted" style="text-transform: uppercase; letter-spacing: 0.05em;">1. Wheels / Tires</div>
+          <div class="spotter-grid-4" data-spotter-group="wheels">
             <button type="button" data-val="redline" class="spotter-opt">
-              <div class="font-bold text-xs">Vintage Redline</div>
-              <div class="text-xs muted">1968–1977 red stripe</div>
+              <div class="font-bold text-xs" style="color: var(--error);">Redline Tires</div>
+              <div class="text-xs muted">Red ring (1968–1977)</div>
+            </button>
+            <button type="button" data-val="realriders" class="spotter-opt">
+              <div class="font-bold text-xs" style="color: var(--warning);">Rubber Real Riders</div>
+              <div class="text-xs muted">Real rubber tires</div>
+            </button>
+            <button type="button" data-val="blackwall" class="spotter-opt">
+              <div class="font-bold text-xs">Blackwall / Ultra Hot</div>
+              <div class="text-xs muted">1977–1995 classic hub</div>
+            </button>
+            <button type="button" data-val="modern" class="spotter-opt">
+              <div class="font-bold text-xs">Modern Plastic</div>
+              <div class="text-xs muted">5-spoke / PR5 / OH5</div>
             </button>
           </div>
         </div>
 
         <div class="stack-sm">
-          <div class="text-xs font-bold muted" style="text-transform: uppercase; letter-spacing: 0.05em;">2. Hidden Symbol / Numbering</div>
-          <div class="spotter-grid-4" data-spotter-group="symbol">
-            <button type="button" data-val="gold-flame" class="spotter-opt">
-              <div class="font-bold text-xs" style="color: var(--warning);">Gold Flame + "TH"</div>
-              <div class="text-xs muted">Behind car on card</div>
+          <div class="text-xs font-bold muted" style="text-transform: uppercase; letter-spacing: 0.05em;">2. Country Stamped on Bottom Base</div>
+          <div class="spotter-grid-4" data-spotter-group="country">
+            <button type="button" data-val="usa" class="spotter-opt">
+              <div class="font-bold text-xs" style="color: var(--warning);">U.S.A. (Metal Base)</div>
+              <div class="text-xs muted">1968–1971 vintage</div>
             </button>
-            <button type="button" data-val="chase-05" class="spotter-opt">
-              <div class="font-bold text-xs" style="color: var(--warning);">Number "0/5"</div>
-              <div class="text-xs muted">All-black / pink chase</div>
+            <button type="button" data-val="hk" class="spotter-opt">
+              <div class="font-bold text-xs" style="color: var(--warning);">Hong Kong</div>
+              <div class="text-xs muted">1968–1982 vintage</div>
             </button>
-            <button type="button" data-val="silver-flame" class="spotter-opt">
-              <div class="font-bold text-xs" style="color: var(--success);">Silver/Grey Flame</div>
-              <div class="text-xs muted">Circle flame on card</div>
+            <button type="button" data-val="foreign" class="spotter-opt">
+              <div class="font-bold text-xs" style="color: var(--warning);">France / India / Mex</div>
+              <div class="text-xs muted">Rare foreign market</div>
             </button>
-            <button type="button" data-val="none" class="spotter-opt">
-              <div class="font-bold text-xs">No Special Symbol</div>
-              <div class="text-xs muted">Standard card</div>
+            <button type="button" data-val="modern-country" class="spotter-opt">
+              <div class="font-bold text-xs">Malaysia / Thai / China</div>
+              <div class="text-xs muted">1982–present</div>
             </button>
           </div>
         </div>
 
         <div class="stack-sm">
-          <div class="text-xs font-bold muted" style="text-transform: uppercase; letter-spacing: 0.05em;">3. Paint &amp; Wheels</div>
-          <div class="spotter-grid-4" data-spotter-group="finish">
-            <button type="button" data-val="spectra-rr" class="spotter-opt">
-              <div class="font-bold text-xs">Spectraflame + Rubber</div>
-              <div class="text-xs muted">Mirror paint, Real Riders</div>
+          <div class="text-xs font-bold muted" style="text-transform: uppercase; letter-spacing: 0.05em;">3. Paint Finish &amp; Color Rarity</div>
+          <div class="spotter-grid-4" data-spotter-group="paint">
+            <button type="button" data-val="rare-spectra" class="spotter-opt">
+              <div class="font-bold text-xs" style="color: var(--warning);">Rare Spectraflame</div>
+              <div class="text-xs muted">Pink, Purple, White, Lime</div>
             </button>
-            <button type="button" data-val="zamac" class="spotter-opt">
-              <div class="font-bold text-xs">ZAMAC / Red Edition</div>
-              <div class="text-xs muted">Bare metal or Target red</div>
+            <button type="button" data-val="spectra" class="spotter-opt">
+              <div class="font-bold text-xs" style="color: var(--success);">Spectraflame</div>
+              <div class="text-xs muted">Translucent mirror candy</div>
             </button>
-            <button type="button" data-val="error" class="spotter-opt">
-              <div class="font-bold text-xs">Factory Error</div>
-              <div class="text-xs muted">Unspun, missing tampos</div>
+            <button type="button" data-val="enamel" class="spotter-opt">
+              <div class="font-bold text-xs">Enamel / Flying Colors</div>
+              <div class="text-xs muted">1973–1985 opaque + tampos</div>
             </button>
             <button type="button" data-val="standard" class="spotter-opt">
-              <div class="font-bold text-xs">Standard Gloss/Plastic</div>
-              <div class="text-xs muted">Regular mainline finish</div>
+              <div class="font-bold text-xs">Standard Paint</div>
+              <div class="text-xs muted">Regular gloss / matte</div>
             </button>
           </div>
         </div>
 
         <div class="stack-sm">
-          <div class="text-xs font-bold muted" style="text-transform: uppercase; letter-spacing: 0.05em;">4. Casting Demand</div>
-          <div class="spotter-grid-3" data-spotter-group="casting">
-            <button type="button" data-val="hype" class="spotter-opt">
-              <div class="font-bold text-xs">High-Demand Casting</div>
-              <div class="text-xs muted">Skyline, Porsche, Datsun, Ferrari, Civic, Silverado</div>
+          <div class="text-xs font-bold muted" style="text-transform: uppercase; letter-spacing: 0.05em;">4. Loose Car Condition</div>
+          <div class="spotter-grid-4" data-spotter-group="wear">
+            <button type="button" data-val="nm" class="spotter-opt">
+              <div class="font-bold text-xs" style="color: var(--success);">Near Mint</div>
+              <div class="text-xs muted">Clean paint, straight axles</div>
             </button>
-            <button type="button" data-val="licensed" class="spotter-opt">
-              <div class="font-bold text-xs">Standard Real Car</div>
-              <div class="text-xs muted">Ford, Dodge, Audi, Lambo, Aston, Mazda</div>
+            <button type="button" data-val="exc" class="spotter-opt">
+              <div class="font-bold text-xs">Light Playwear</div>
+              <div class="text-xs muted">Tiny edge fleabites</div>
             </button>
-            <button type="button" data-val="fantasy" class="spotter-opt">
-              <div class="font-bold text-xs">Hot Wheels Fantasy</div>
-              <div class="text-xs muted">Original fictional design</div>
+            <button type="button" data-val="played" class="spotter-opt">
+              <div class="font-bold text-xs">Played / Chipped</div>
+              <div class="text-xs muted">Noticeable paint loss</div>
             </button>
+            <button type="button" data-val="beater" class="spotter-opt">
+              <div class="font-bold text-xs">Beater / Parts</div>
+              <div class="text-xs muted">Heavy wear / bent axles</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Base 3-Char Modern Date Code Quick Decoder -->
+        <div class="sub-card stack-sm" style="padding: 11px;">
+          <div class="row-between">
+            <span class="text-xs font-bold">Bonus: 2008–2026 Base Date Code Decoder</span>
+            <span id="base-code-output" class="text-xs mono font-bold" style="color: var(--primary);"></span>
+          </div>
+          <div class="row">
+            <input id="base-code-input" type="text" maxlength="4" placeholder="e.g. A12, L34, T08 (stamped on base)" class="input mono" style="padding: 8px 10px; font-size: 13px;" />
           </div>
         </div>
 
         <div id="spotter-result"></div>
       </div>
 
+      <!-- Original vs Reissue Authenticity Guide -->
       <div class="card stack-md">
-        <div class="text-xs font-bold muted" style="text-transform: uppercase; letter-spacing: 0.05em;">Field Cheat Sheet</div>
+        <div class="text-xs font-bold muted" style="text-transform: uppercase; letter-spacing: 0.05em;">Spot Originals vs. Reissues (Don't Get Fooled!)</div>
         <div class="spotter-grid-3">
           <div class="sub-card" style="padding: 11px;">
-            <div class="font-bold text-xs" style="color: var(--warning);">$TH — Super Treasure Hunt</div>
-            <div class="text-xs muted" style="margin-top: 4px;">Deep Spectraflame paint, rubber Real Riders tires, small <span class="mono" style="color: var(--fg);">TH</span> on car, and a <strong style="color: var(--fg);">gold flame</strong> behind the car on card.</div>
+            <div class="font-bold text-xs" style="color: var(--warning);">1. Check Country on Base</div>
+            <div class="text-xs muted" style="margin-top: 4px;">A 1968 Sweet 16 original ALWAYS says <strong style="color: var(--fg);">U.S.A.</strong> or <strong style="color: var(--fg);">HONG KONG</strong>. If it says <span class="mono">MALAYSIA</span> or <span class="mono">THAILAND</span> with ©1968, it's a 1993+ 25th/30th/Classics reissue ($3–$15, not $200).</div>
           </div>
           <div class="sub-card" style="padding: 11px;">
-            <div class="font-bold text-xs" style="color: var(--warning);">0/5 — Car Culture Chase</div>
-            <div class="text-xs muted" style="margin-top: 4px;">Premium Car Culture chase numbered <span class="mono" style="color: var(--fg);">0/5</span> bottom-right (usually all-black or special color like Pink Roxy).</div>
+            <div class="font-bold text-xs" style="color: var(--warning);">2. Check the Redline Wheels</div>
+            <div class="text-xs muted" style="margin-top: 4px;">Real 1968–1972 Redlines have <strong style="color: var(--fg);">deep-dish bearing/cap wheels</strong> on springy torsion wire axles. Modern reissues use thicker straight axles &amp; printed redlines.</div>
           </div>
           <div class="sub-card" style="padding: 11px;">
-            <div class="font-bold text-xs" style="color: var(--success);">TH — Regular Treasure Hunt</div>
-            <div class="text-xs muted" style="margin-top: 4px;">~1 per case. Regular paint &amp; plastic wheels, circle-flame hidden on car, <strong style="color: var(--fg);">silver flame</strong> on card.</div>
+            <div class="font-bold text-xs" style="color: var(--success);">3. Rare Colors = 3x–5x Value</div>
+            <div class="text-xs muted" style="margin-top: 4px;">On 1968–1972 Redlines, <strong style="color: var(--fg);">Hot Pink, Creamy Pink, Magenta, White Enamel, Purple &amp; Brown</strong> often sell for 3x–5x more than common Green, Blue, or Gold!</div>
           </div>
         </div>
       </div>
@@ -285,10 +336,11 @@
     <section id="panel-database" class="hidden stack-md">
       <div class="card stack-md">
         <div class="row-wrap">
-          <input id="db-search-input" type="text" placeholder="Search casting, toy code (HKL05), year..." class="input" style="flex: 1 1 200px;" />
+          <input id="db-search-input" type="text" placeholder="Search casting (Twin Mill, Camaro, Drag Bus), year..." class="input" style="flex: 1 1 200px;" />
           <select id="db-sort-select" class="select" style="width: auto; min-width: 155px;">
-            <option value="value-desc">Highest Value First</option>
-            <option value="value-asc">Lowest Value First</option>
+            <option value="loose-desc">Highest Loose Value</option>
+            <option value="value-desc">Highest Carded Value</option>
+            <option value="year-asc">Oldest Year First (1968→)</option>
             <option value="year-desc">Newest Year First</option>
             <option value="name-asc">Name A → Z</option>
           </select>
@@ -321,7 +373,7 @@
 
       <div class="card stack-md">
         <div class="row-between">
-          <span class="font-bold">Saved Peg-Hunt Haul</span>
+          <span class="font-bold">Saved Finds &amp; Collection</span>
           <div class="row">
             <button id="export-haul-btn" type="button" class="btn btn-sm btn-surface">Export CSV</button>
             <button id="clear-haul-btn" type="button" class="btn btn-sm btn-surface" style="color: var(--error);">Clear All</button>
@@ -336,20 +388,23 @@
   <div id="settings-modal" class="modal-backdrop hidden">
     <div class="modal-box stack-lg">
       <div class="row-between">
-        <div class="font-bold" style="font-size: 16px;">Scanner &amp; AI Settings</div>
+        <div class="font-bold" style="font-size: 16px;">AI Car Recognition &amp; Settings</div>
         <button id="close-settings-btn" type="button" class="btn btn-sm btn-surface">Close</button>
       </div>
 
       <div class="stack-sm">
-        <label for="gemini-key-input" class="text-xs font-bold">Gemini API Key (Enables Live Photo AI ID)</label>
-        <input id="gemini-key-input" type="password" placeholder="AIza... (optional — get free key at aistudio.google.com)" class="input" />
-        <div class="text-xs muted">Stored only on your phone's local storage. When added, snapping a photo of any Hot Wheels car or card automatically identifies the casting, paint, tires, and estimated value.</div>
+        <label for="gemini-key-input" class="text-xs font-bold">Gemini API Key (Identifies ANY Loose Car from a Photo)</label>
+        <input id="gemini-key-input" type="password" placeholder="AIza... (paste your free Google AI Studio key)" class="input" />
+        <div class="text-xs muted">
+          Stored strictly on your phone's local storage. With a key saved, snapping a photo of an unboxed vintage car (and optionally its bottom base) automatically identifies the exact casting, era, wheel type, original vs. reissue status, paint wear, and loose market value.
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color: var(--link); font-weight: 600;">Get a free Gemini key ↗</a>
+        </div>
       </div>
 
       <div class="row-between">
         <div class="stack-sm" style="gap: 4px;">
-          <label for="default-retail-input" class="text-xs font-bold">Default Retail Paid ($)</label>
-          <input id="default-retail-input" type="number" step="0.01" min="0" value="1.25" class="input mono" style="width: 110px;" />
+          <label for="default-retail-input" class="text-xs font-bold">Default Price Paid ($)</label>
+          <input id="default-retail-input" type="number" step="0.25" min="0" value="1.25" class="input mono" style="width: 110px;" />
         </div>
         <div class="stack-sm" style="gap: 4px;">
           <label for="theme-select" class="text-xs font-bold">Appearance</label>
